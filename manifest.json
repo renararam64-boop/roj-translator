@@ -1,0 +1,6 @@
+roj-translator/  <-- (Root Folder)
+├── index.html   <-- Main HTML page
+├── manifest.json <-- Place it right here!
+├── sw.js
+└── icon-192.png
+
