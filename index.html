@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1B1F1D">
+<title>Roj — Kurdish ⇄ English Translator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,500&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#141815; --card:#212822; --card-2:#262f28; --line:#33392f; --gold:#e8b23d; --gold-dim:#a9852f; --clay:#c1502e; --text:#f2efe9; --text-dim:#9aa39c; --radius:18px; }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{ margin:0; background:radial-gradient(1200px 600px at 50% -10%, #263028 0%, transparent 60%), var(--bg); color:var(--text); font-family:'Inter',system-ui,sans-serif; display:flex; justify-content:center; min-height:100vh; }
+  .app{ width:100%; max-width:480px; min-height:100vh; display:flex; flex-direction:column; padding:28px 20px 32px; }
+  header{ display:flex; align-items:center; gap:12px; margin-bottom:22px; }
+  .sun{ width:34px;height:34px;flex:none; border-radius:50%; background:radial-gradient(circle at 35% 30%, #ffd97a, var(--gold) 60%, var(--gold-dim) 100%); box-shadow:0 0 22px rgba(232,178,61,0.35); }
+  h1{ font-family:'Newsreader',serif; font-weight:600; font-size:22px; margin:0; }
+  h1 span{color:var(--gold); font-style:italic; font-weight:500;}
+  .subtitle{ font-size:12px; color:var(--text-dim); margin:-18px 0 20px 46px; }
+  .swap-row{ display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:14px; }
+  .lang-pill{ flex:1; text-align:center; padding:10px 8px; border-radius:999px; background:var(--card); border:1px solid var(--line); font-size:14px; font-weight:600; color:var(--text-dim); }
+  .swap-btn{ flex:none; width:42px;height:42px; border-radius:50%; border:1px solid var(--line); background:var(--card-2); color:var(--gold); display:flex;align-items:center;justify-content:center; cursor:pointer; transition:transform .35s cubic-bezier(.2,.9,.3,1.4); }
+  .swap-btn.spin{ transform:rotate(180deg); }
+  .swap-btn svg{width:20px;height:20px;}
+  .panel{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px 16px 14px; margin-bottom:14px; }
+  .panel-label{ font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-dim); margin-bottom:8px; }
+  textarea{ width:100%; min-height:96px; background:transparent; border:none; outline:none; resize:vertical; color:var(--text); font-size:19px; line-height:1.5; font-family:'Inter',sans-serif; }
+  textarea::placeholder{ color:#5c6259; }
+  textarea.ckb{ font-family:'Noto Naskh Arabic','Inter',sans-serif; direction:rtl; font-size:21px; }
+  .panel-foot{ display:flex; justify-content:flex-end; gap:10px; margin-top:8px; }
+  .icon-btn{ background:none; border:none; color:var(--text-dim); cursor:pointer; display:flex;align-items:center;gap:4px; font-size:12px; padding:4px 6px; border-radius:8px; }
+  .output-text{ min-height:96px; font-size:19px; line-height:1.5; white-space:pre-wrap; word-break:break-word; }
+  .output-text.ckb{ font-family:'Noto Naskh Arabic','Inter',sans-serif; direction:rtl; font-size:21px; }
+  .output-text.placeholder{ color:#5c6259; }
+  .translate-btn{ margin-top:4px; width:100%; padding:15px; border:none; border-radius:14px; background:var(--gold); color:#1b1f1d; font-weight:700; font-size:15px; cursor:pointer; }
+  .translate-btn:disabled{ filter:grayscale(0.4) brightness(0.7); }
+  .status{ text-align:center; font-size:12px; color:var(--text-dim); min-height:18px; margin-top:10px; }
+  .status.error{ color:var(--clay); }
+  .alt-panel{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; margin-top:-2px; margin-bottom:14px; }
+  .alt-title{ font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-dim); margin-bottom:10px; }
+  .alt-group{ margin-bottom:8px; }
+  .alt-group:last-child{ margin-bottom:0; }
+  .alt-pos{ font-family:'Newsreader',serif; font-style:italic; font-size:12px; color:var(--gold-dim); margin-bottom:6px; }
+  .alt-chips{ display:flex; flex-wrap:wrap; gap:7px; }
+  .alt-chip{ font-family:'Noto Naskh Arabic','Inter',sans-serif; font-size:15px; padding:6px 12px; border-radius:999px; background:var(--card-2); border:1px solid var(--line); color:var(--text); cursor:pointer; }
+  .alt-chip:hover{ border-color:var(--gold-dim); color:var(--gold); }
+  .alt-chip.latin{ font-family:'Inter',sans-serif; direction:ltr; }
+  .history{ margin-top:26px; }
+  .history h2{ font-family:'Newsreader',serif; font-style:italic; font-size:15px; color:var(--text-dim); margin:0 0 10px 2px; }
+  .history-item{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:8px; cursor:pointer; }
+  .history-src{ font-size:13px; color:var(--text-dim); margin-bottom:3px; }
+  .history-tgt{ font-size:14px; color:var(--text); }
+  .history-tgt.ckb, .history-src.ckb{ font-family:'Noto Naskh Arabic','Inter',sans-serif; direction:rtl; }
+  .empty-hint{ font-size:12px; color:#5c6259; text-align:center; padding:10px; }
+  footer{ margin-top:auto; padding-top:24px; text-align:center; font-size:11px; color:#4d5349; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="sun" aria-hidden="true"></div>
+    <div><h1>Roj <span>translator</span></h1></div>
+  </header>
+  <div class="subtitle">Kurdish (Sorani) ⇄ English</div>
+
+  <div class="swap-row">
+    <div class="lang-pill" id="pillSource">English</div>
+    <button class="swap-btn" id="swapBtn" aria-label="Swap languages">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+    </button>
+    <div class="lang-pill" id="pillTarget">کوردی (سۆرانی)</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-label" id="sourceLabel">English</div>
+    <textarea id="sourceText" placeholder="Type to translate…"></textarea>
+    <div class="panel-foot">
+      <button class="icon-btn" id="clearBtn">✕ Clear</button>
+      <button class="icon-btn" id="pasteBtn">📋 Paste</button>
+    </div>
+  </div>
+
+  <button class="translate-btn" id="translateBtn">Translate</button>
+  <div class="status" id="status"></div>
+
+  <div class="panel" style="margin-top:14px;">
+    <div class="panel-label" id="targetLabel">کوردی (سۆرانی)</div>
+    <div class="output-text placeholder ckb" id="outputText">Translation will appear here</div>
+    <div class="panel-foot">
+      <button class="icon-btn" id="copyBtn">⧉ Copy</button>
+    </div>
+  </div>
+
+  <div class="alt-panel" id="alternativesSection" style="display:none;">
+    <div class="alt-title">Other translations</div>
+    <div id="alternativesList"></div>
+  </div>
+
+  <div class="history">
+    <h2>Recent</h2>
+    <div id="historyList"><div class="empty-hint">Your translations will show up here</div></div>
+  </div>
+
+  <footer>Roj Translator</footer>
+</div>
+
+<script>
+  const LANGS = {
+    en:  { code: 'en',  label: 'English', ckb: false },
+    ckb: { code: 'ckb', label: 'کوردی (سۆرانی)', ckb: true }
+  };
+  let sourceLang = 'en', targetLang = 'ckb';
+
+  const sourceText=document.getElementById('sourceText'), outputText=document.getElementById('outputText');
+  const pillSource=document.getElementById('pillSource'), pillTarget=document.getElementById('pillTarget');
+  const sourceLabel=document.getElementById('sourceLabel'), targetLabel=document.getElementById('targetLabel');
+  const swapBtn=document.getElementById('swapBtn'), translateBtn=document.getElementById('translateBtn');
+  const statusEl=document.getElementById('status'), historyList=document.getElementById('historyList');
+  const clearBtn=document.getElementById('clearBtn'), pasteBtn=document.getElementById('pasteBtn'), copyBtn=document.getElementById('copyBtn');
+  const altSection=document.getElementById('alternativesSection'), altList=document.getElementById('alternativesList');
+
+  let history = [];
+  let storageAvailable = true;
+  try { history = JSON.parse(localStorage.getItem('roj_history') || '[]'); }
+  catch(e) { history = []; storageAvailable = false; }
+
+  function render(){
+    pillSource.textContent = LANGS[sourceLang].label;
+    pillTarget.textContent = LANGS[targetLang].label;
+    sourceLabel.textContent = LANGS[sourceLang].label;
+    targetLabel.textContent = LANGS[targetLang].label;
+    sourceText.classList.toggle('ckb', LANGS[sourceLang].ckb);
+    sourceText.placeholder = LANGS[sourceLang].ckb ? 'بۆ وەرگێڕان بنووسە…' : 'Type to translate…';
+    outputText.classList.toggle('ckb', LANGS[targetLang].ckb);
+    renderHistory();
+  }
+  function renderHistory(){
+    if(history.length === 0){ historyList.innerHTML = '<div class="empty-hint">Your translations will show up here</div>'; return; }
+    historyList.innerHTML = '';
+    history.slice(0,8).forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'history-item';
+      div.innerHTML = `<div class="history-src ${LANGS[item.sl].ckb?'ckb':''}">${escapeHtml(item.src)}</div><div class="history-tgt ${LANGS[item.tl].ckb?'ckb':''}">${escapeHtml(item.tgt)}</div>`;
+      div.addEventListener('click', () => {
+        sourceLang=item.sl; targetLang=item.tl; sourceText.value=item.src;
+        outputText.textContent=item.tgt; outputText.classList.remove('placeholder');
+        renderAlternatives(null); render();
+      });
+      historyList.appendChild(div);
+    });
+  }
+  function renderAlternatives(groups){
+    if(!groups || groups.length === 0){ altSection.style.display='none'; altList.innerHTML=''; return; }
+    altList.innerHTML = '';
+    groups.forEach(group => {
+      const g = document.createElement('div');
+      g.className = 'alt-group';
+      const posEl = group.pos ? `<div class="alt-pos">${escapeHtml(group.pos)}</div>` : '';
+      const chips = group.words.map(w =>
+        `<button type="button" class="alt-chip ${/[A-Za-z]/.test(w) && !/[\u0600-\u06FF]/.test(w) ? 'latin' : ''}">${escapeHtml(w)}</button>`
+      ).join('');
+      g.innerHTML = posEl + `<div class="alt-chips">${chips}</div>`;
+      altList.appendChild(g);
+    });
+    altSection.style.display = 'block';
+    altList.querySelectorAll('.alt-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        outputText.textContent = btn.textContent;
+        outputText.classList.remove('placeholder');
+      });
+    });
+  }
+  function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function saveHistory(src, tgt, sl, tl){
+    history.unshift({ src, tgt, sl, tl, t: Date.now() });
+    history = history.slice(0, 20);
+    if (storageAvailable) {
+      try { localStorage.setItem('roj_history', JSON.stringify(history)); }
+      catch(e) { storageAvailable = false; }
+    }
+    renderHistory();
+  }
+  swapBtn.addEventListener('click', () => {
+    swapBtn.classList.add('spin'); setTimeout(() => swapBtn.classList.remove('spin'), 350);
+    [sourceLang, targetLang] = [targetLang, sourceLang];
+    const oldSrc = sourceText.value;
+    const oldOut = outputText.classList.contains('placeholder') ? '' : outputText.textContent;
+    sourceText.value = oldOut;
+    outputText.textContent = oldSrc || 'Translation will appear here';
+    outputText.classList.toggle('placeholder', !oldSrc);
+    renderAlternatives(null);
+    render();
+  });
+  clearBtn.addEventListener('click', () => {
+    sourceText.value=''; outputText.textContent='Translation will appear here';
+    outputText.classList.add('placeholder'); statusEl.textContent='';
+    renderAlternatives(null); sourceText.focus();
+  });
+  pasteBtn.addEventListener('click', async () => {
+    try { sourceText.value = await navigator.clipboard.readText(); }
+    catch(e) { statusEl.textContent = "Couldn't read clipboard — paste manually."; statusEl.classList.add('error'); }
+  });
+  copyBtn.addEventListener('click', async () => {
+    if(outputText.classList.contains('placeholder')) return;
+    try { await navigator.clipboard.writeText(outputText.textContent); statusEl.textContent='Copied.'; statusEl.classList.remove('error'); }
+    catch(e){}
+  });
+  async function translate(){
+    const text = sourceText.value.trim();
+    if(!text) return;
+    translateBtn.disabled = true; translateBtn.textContent = 'Translating…';
+    statusEl.textContent = ''; statusEl.classList.remove('error');
+    try {
+      const result = await translateText(text, LANGS[sourceLang].code, LANGS[targetLang].code);
+      outputText.textContent = result.translation; outputText.classList.remove('placeholder');
+      renderAlternatives(result.alternatives);
+      saveHistory(text, result.translation, sourceLang, targetLang);
+    } catch(err) {
+      statusEl.textContent = (err && err.message) ? err.message : 'Translation failed — please try again.';
+      statusEl.classList.add('error');
+      renderAlternatives(null);
+    } finally {
+      translateBtn.disabled = false; translateBtn.textContent = 'Translate';
+    }
+  }
+  const translateCache = new Map();
+  async function translateText(text, sl, tl){
+    const cacheKey = `${sl}|${tl}|${text}`;
+    if (translateCache.has(cacheKey)) return translateCache.get(cacheKey);
+    try {
+      const result = await Promise.any([viaGoogle(text, sl, tl), viaMyMemory(text, sl, tl)]);
+      translateCache.set(cacheKey, result);
+      return result;
+    } catch (aggErr) {
+      const firstError = (aggErr && aggErr.errors) ? aggErr.errors[0] : aggErr;
+      throw new Error(describeError(firstError));
+    }
+  }
+  async function viaGoogle(text, sl, tl){
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&dt=bd&q=${encodeURIComponent(text)}`;
+    const res = await fetch(url);
+    if(!res.ok) throw new Error(`Google endpoint HTTP ${res.status}`);
+    const data = await res.json();
+    const translation = data[0].map(chunk => chunk[0]).join('');
+    const alternatives = extractAlternatives(data[1], translation);
+    return { translation, alternatives };
+  }
+  async function viaMyMemory(text, sl, tl){
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${sl}|${tl}`;
+    const res = await fetch(url);
+    if(!res.ok) throw new Error(`MyMemory HTTP ${res.status}`);
+    const data = await res.json();
+    if(!data.responseData || !data.responseData.translatedText) throw new Error('MyMemory: no translation returned');
+    return { translation: data.responseData.translatedText, alternatives: [] };
+  }
+  function extractAlternatives(dict, mainTranslation){
+    if(!Array.isArray(dict)) return [];
+    const groups = [];
+    for(const entry of dict){
+      if(!Array.isArray(entry)) continue;
+      const pos = typeof entry[0] === 'string' ? entry[0] : '';
+      const wordsRaw = entry[1];
+      if(!Array.isArray(wordsRaw)) continue;
+      const seen = new Set();
+      const words = [];
+      for(const w of wordsRaw){
+        if(typeof w === 'string' && w.trim() && w.trim() !== mainTranslation && !seen.has(w)){
+          seen.add(w); words.push(w.trim());
+        }
+      }
+      if(words.length) groups.push({ pos, words: words.slice(0, 8) });
+    }
+    return groups.slice(0, 5);
+  }
+  function describeError(err){
+    const msg = (err && err.message) ? err.message : String(err);
+    if(msg.includes('Failed to fetch') || msg.includes('NetworkError') || msg.includes('Load failed')){
+      return "Couldn't reach the translation service. Check your connection or try again.";
+    }
+    return `Translation failed: ${msg}`;
+  }
+  translateBtn.addEventListener('click', translate);
+  sourceText.addEventListener('keydown', (e) => { if(e.key === 'Enter' && (e.metaKey || e.ctrlKey)) translate(); });
+  render();
+</script>
+</body>
+</html>
