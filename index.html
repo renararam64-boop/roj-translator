@@ -120,6 +120,7 @@
   const sourceLabel=document.getElementById('sourceLabel'), targetLabel=document.getElementById('targetLabel');
   const swapBtn=document.getElementById('swapBtn'), translateBtn=document.getElementById('translateBtn');
   const statusEl=document.getElementById('status'), historyList=document.getElementById('historyList');
+ const clearHistoryBtn=document.getElementById('clearHistoryBtn');
   const clearBtn=document.getElementById('clearBtn'), pasteBtn=document.getElementById('pasteBtn'), copyBtn=document.getElementById('copyBtn');
   const altSection=document.getElementById('alternativesSection'), altList=document.getElementById('alternativesList');
 
@@ -127,7 +128,11 @@
   let storageAvailable = true;
   try { history = JSON.parse(localStorage.getItem('roj_history') || '[]'); }
   catch(e) { history = []; storageAvailable = false; }
-
+clearHistoryBtn.addEventListener('click', () => {
+  history = [];
+  if (storageAvailable) { try { localStorage.removeItem('roj_history'); } catch(e){} }
+  render();
+});
   function render(){
     pillSource.textContent = LANGS[sourceLang].label;
     pillTarget.textContent = LANGS[targetLang].label;
