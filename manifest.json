@@ -34,5 +34,13 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshot1.png",
+      "sizes": "720x1640",
+      "type": "image/png",
+      "form_factor": "narrow"
+    }
   ]
 }
