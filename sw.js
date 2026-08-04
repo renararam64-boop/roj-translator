@@ -1,4 +1,4 @@
-const CACHE_NAME = 'roj-translator-v5';
+const CACHE_NAME = 'roj-translator-v6';
 const urlsToCache = [
   '.',
   'index.html',
